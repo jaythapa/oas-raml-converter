@@ -8,6 +8,7 @@ const jsonHelper = require('../utils/json');
 const stringHelper = require('../utils/strings');
 
 const Oas30AnnotationConverter = require('./oas30AnnotationConverter');
+const Oas30ExamplesConverter = require('./oas30ExamplesConverter');
 
 const { Discriminator } = require('./oas30Types');
 
@@ -110,10 +111,17 @@ class Oas30DefinitionConverter extends Converter {
 		// TODO: do we change this?
 		if (model.examples != null) {
 			const examples: ?any = model.examples;
-			if (examples != null && Array.isArray(examples) && !_.isEmpty(examples)) {
+			if (examples != null && _.isObject(examples) && !_.isArray(examples)) {
+				const exampleRefs = {};
+				Object.entries(examples).forEach(([exampleName, exampleValue]) => {
+					const normalizedName = Oas30ExamplesConverter.normalizeExampleName(exampleName);
+					exampleRefs[normalizedName] = Oas30ExamplesConverter.createExampleRef(exampleName);
+				});
+				oasDef.exampleRefs = exampleRefs;
+			} else if (examples != null && Array.isArray(examples) && !_.isEmpty(examples)) {
 				oasDef.example = jsonHelper.parse(jsonHelper.stringify(examples[0]));
 			}
-		}
+}
 
 		if (model.additionalProperties != null) {
 			if (typeof model.additionalProperties === 'object') {

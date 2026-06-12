@@ -19,6 +19,7 @@ const Oas30SecurityDefinitionConverter = require('./oas30SecurityDefinitionConve
 const Oas30DefinitionConverter = require('./oas30DefinitionConverter');
 const Oas30TraitConverter = require('./oas30TraitConverter');
 const Oas30ResourceConverter = require('./oas30ResourceConverter');
+const Oas30ExamplesConverter = require('./oas30ExamplesConverter');
 
 import type { Model, SecurityScheme, Components } from './oas30Types';
 
@@ -41,6 +42,35 @@ class Oas30Converter extends Converter {
 				if (model.types != null) {
 					const definitionConverter = new Oas30DefinitionConverter(model, null, oasDef);
 					oasDef.components.schemas = definitionConverter.export(model.types);
+				}
+
+				// Extract examples from responses for components/examples
+				if (model.resources != null) {
+					const allResponses = [];
+					
+					const collectResponses = (resource) => {
+						if (resource.methods != null) {
+							resource.methods.forEach(method => {
+								if (method.responses != null) {
+									allResponses.push(...method.responses);
+								}
+							});
+						}
+						if (resource.resources != null) {
+							resource.resources.forEach(subResource => {
+								collectResponses(subResource);
+							});
+						}
+					};
+					
+					model.resources.forEach(resource => {
+						collectResponses(resource);
+					});
+    
+					const examplesComponent = Oas30ExamplesConverter.createComponentsExamples(allResponses);
+					if (!_.isEmpty(examplesComponent)) {
+						oasDef.components.examples = examplesComponent;
+					}
 				}
 
 				if (model.traits != null) {

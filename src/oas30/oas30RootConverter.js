@@ -9,6 +9,7 @@ const Tag = ConverterModel.Tag;
 
 const Oas30InfoConverter = require('./oas30InfoConverter');
 const Oas30AnnotationConverter = require('./oas30AnnotationConverter');
+const Oas30ExamplesConverter = require('./oas30ExamplesConverter');
 
 const { ExternalDocumentation, Model, Server, ServerVariable } = require('./oas30Types');
 const OasTag = require('./oas30Types').Tag;

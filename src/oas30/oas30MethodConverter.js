@@ -144,6 +144,12 @@ class Oas30MethodConverter extends Converter {
 										if (!_.isEmpty(schema)) {
 											response.content = {};
 											response.content[val.mimeType || '*/*'] = media;
+											if (definition != null && definition.exampleRefs && !_.isEmpty(definition.exampleRefs)) {
+												const mimeType = val.mimeType || '*/*';
+												if (response.content && response.content[mimeType]) {
+													response.content[mimeType].examples = definition.exampleRefs;
+												}
+											}
 										}
 
 										// if (!_.isEmpty(schema) && !response.schema) {
